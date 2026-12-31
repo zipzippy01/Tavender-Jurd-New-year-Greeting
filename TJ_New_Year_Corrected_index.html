@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tavender &amp; Jurd New Year Greetings</title>
+<meta name="description" content="A one-minute fireworks display from the Tavender &amp; Jurd Family.">
+<meta name="theme-color" content="#020408">
+<meta property="og:title" content="New Year’s Greetings · Tavender &amp; Jurd Family">
+<meta property="og:description" content="A one-minute fireworks display from the Tavender &amp; Jurd Family.">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#020408;color:#F8F9FA;font-family:'Lucida Handwriting','Segoe Script',cursive;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
+[hidden]{display:none!important}
+.intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.intro::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(58% 48% at 50% 44%,rgba(2,4,8,.74) 0%,rgba(2,4,8,.4) 46%,rgba(2,4,8,0) 78%)}
+.brand{position:relative;margin:0;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.55em;text-transform:uppercase;color:rgba(197,160,89,.85)}
+h1{position:relative;margin:24px 0 0;font-size:clamp(2.6rem,8vw,6rem);font-weight:400;line-height:.95;background-image:linear-gradient(180deg,#fffdf6 0%,#f6e6c4 44%,#b98f45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 46px rgba(197,160,89,.42))}
+.rule{position:relative;margin-top:32px;height:1px;width:96px;background:linear-gradient(90deg,transparent,rgba(197,160,89,.7),transparent)}
+.lede{position:relative;margin:28px 0 0;max-width:24rem;font-size:15px;line-height:1.6;color:rgba(248,249,250,.65)}
+.btn{position:relative;margin-top:36px;padding:14px 32px;border:1px solid rgba(197,160,89,.35);background:transparent;color:#C5A059;font-family:'Lucida Handwriting','Segoe Script',cursive;font-size:1.05rem;cursor:pointer;transition:all .5s ease}
+.btn:hover,.btn:focus-visible{border-color:#C5A059;background:rgba(197,160,89,.1);box-shadow:0 0 44px -10px rgba(197,160,89,.65);outline:none}
+.note{position:fixed;bottom:24px;left:24px;margin:0;font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(248,249,250,.4)}
+.replay{position:fixed;bottom:14%;left:50%;transform:translateX(-50%);padding:12px 28px;border:1px solid rgba(197,160,89,.4);background:rgba(2,4,8,.55);color:#C5A059;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.35em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(4px);transition:all .5s ease}
+.replay:hover,.replay:focus-visible{border-color:#C5A059;background:rgba(197,160,89,.1);outline:none}
+@media (min-width:640px){.brand{font-size:11px}.lede{font-size:16px}.btn{font-size:1.15rem}.note{font-size:10px}.replay{font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="sky" role="img" aria-label="Fireworks over a city skyline, with a New Year's greeting"></canvas>
+<div class="intro" id="intro">
+<p class="brand">The Tavender &amp; Jurd Family</p>
+<h1>New Year’s<br>Greetings</h1>
+<div class="rule"></div>
+<p class="lede">To our family and friends, with love and best wishes for the New Year.</p>
+<button type="button" class="btn" id="start">Begin Celebration</button>
+</div>
+<p class="note">One minute · Sound on · Contains flashes</p>
+<button type="button" class="replay" id="replay" hidden>Play Again</button>
+<script>
+var SCHEDULE = (function () {
+// The show's cue sheet, unchanged from the original: same bursts, same times,
+// same sixty-second running order. Only the rendering has been reworked.
+
+const TAU = Math.PI * 2;
+const DURATION = 60;
+const FINALE_AT = 23.15;
+const FINALE_MESSAGE =
+  "The Tavender & Jurd Family wish you and your family\na Happy New Year!";
+const PALETTE = ["#ffc474", "#ff637f", "#70caff", "#af8aff", "#6bffb4", "#fdf2ce"];
+
+function buildSchedule() {
+  let seed = 79321;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  const stars = Array.from({ length: 320 }, () => [random(), random() * 0.76, random()]);
+  const skyline = Array.from({ length: 89 }, () => [random(), random(), random()]);
+  const atmosphere = [];
+  for (let i = 0; i < 35; i++) {
+    atmosphere.push({
+      x: random(),
+      y: random() * 0.5,
+      size: 0.2 + random() * 0.8,
+      drift: (random() - 0.5) * 0.0002,
+      twinkle: random() * Math.PI * 2,
+    });
+  }
+
+  const events = [];
+  const sounds = [];
+
+  function cue(time, kind, x, colour, scale = 1, wiz = false) {
+    const ground = ["wheel", "fountain", "keg"].includes(kind);
+    const climb = ground ? 0 : 0.8 + random() * 0.48;
+    const y = ground ? 0.79 : 0.17 + random() * 0.32;
+    const life = { willow: 4.5, wheel: 5.8, fountain: 15, keg: 2.3 }[kind] || 3;
+    const count = {
+      willow: 125,
+      peony: 112,
+      ring: 86,
+      palm: 70,
+      keg: 125,
+      comet: 57,
+      wheel: 554,
+      fountain: 168,
+    }[kind];
+
+    const sparks = Array.from({ length: count }, (_, i) => {
+      let angle = random() * TAU;
+      let speed = 0.065 + random() * 0.12;
+      let delay = 0;
+      let sparkLife = life * (0.52 + random() * 0.48);
+      if (kind === "ring") {
+        angle = (i / count) * TAU;
+        speed = 0.145 + random() * 0.011;
+      }
+      if (kind === "palm") {
+        angle = (Math.floor(i / 7) / 10) * TAU + (random() - 0.5) * 0.16;
+        speed *= 1.28;
+      }
+      if (kind === "willow") {
+        speed *= 0.74;
+        sparkLife = 3.1 + random() * 1.4;
+      }
+      if (kind === "wheel" || kind === "fountain") {
+        delay = (i / count) * (life - 1.45);
+        sparkLife = 0.48 + random() * 0.96;
+      }
+      if (kind === "fountain" || kind === "keg" || kind === "comet") {
+        angle =
+          -Math.PI / 2 +
+          (random() - 0.5) * (kind === "keg" ? 2.35 : kind === "comet" ? 1.4 : 0.92);
+      }
+      return {
+        angle,
+        speed,
+        delay,
+        sparkLife,
+        phase: random() * TAU,
+        alternate: i % 5 === 0,
+      };
+    });
+
+    events.push({
+      time,
+      kind,
+      x,
+      y,
+      climb,
+      life,
+      colour,
+      scale,
+      sparks,
+      origin: Math.max(0.08, Math.min(0.92, x + (random() - 0.5) * 0.2)),
+    });
+
+    if (climb) sounds.push({ at: time, x, type: wiz ? "wiz" : "whistle", duration: climb, force: scale });
+    const impact = time + climb + (ground ? 0.035 : 0.105 + Math.abs(x - 0.5) * 0.15);
+    sounds.push({
+      at: impact,
+      x,
+      type:
+        kind === "wheel" || kind === "fountain"
+          ? "fizz"
+          : kind === "keg"
+            ? "keg"
+            : wiz
+              ? "bang"
+              : "boom",
+      duration: life,
+      force: scale,
+    });
+    if (["willow", "peony", "keg", "wheel", "fountain"].includes(kind)) {
+      const pops = kind === "wheel" || kind === "fountain" ? 24 : 10;
+      for (let i = 0; i < pops; i++) {
+        sounds.push({
+          at: impact + 0.12 + random() * (life - 0.28),
+          x,
+          type: "pop",
+          force: scale * (0.26 + random() * 0.65),
+        });
+      }
+    }
+  }
+
+  function fan(time, kind, count, colour, spacing, scale) {
+    for (let i = 0; i < count; i++) {
+      cue(
+        time + i * spacing,
+        kind,
+        0.16 + (0.68 * i) / (count - 1),
+        colour ?? PALETTE[i % PALETTE.length],
+        scale,
+      );
+    }
+  }
+
+  cue(0, "peony", 0.31, PALETTE[0]);
+  cue(2.2, "ring", 0.66, PALETTE[1], 1, true);
+  cue(4.7, "palm", 0.44, PALETTE[2]);
+  cue(7, "willow", 0.73, PALETTE[0], 1.1);
+  cue(10, "wheel", 0.24, PALETTE[0], 0.98);
+  cue(10.55, "wheel", 0.76, PALETTE[2], 0.98);
+  cue(12.1, "fountain", 0.5, PALETTE[4], 0.9);
+  cue(15, "keg", 0.32, PALETTE[0], 1.02);
+  cue(16.1, "keg", 0.68, PALETTE[5], 1.05);
+  fan(17.5, "comet", 5, PALETTE[2], 0.11, 0.8);
+  fan(20, "ring", 3, null, 0.29, 0.85);
+  cue(22.6, "peony", 0.53, PALETTE[1], 1.15, true);
+  cue(25, "willow", 0.27, PALETTE[0], 1.17);
+  cue(25.45, "willow", 0.73, PALETTE[5], 1.17);
+  cue(27, "palm", 0.5, PALETTE[3], 0.95);
+  cue(29.6, "wheel", 0.5, PALETTE[0], 1);
+  cue(32.2, "keg", 0.24, PALETTE[1], 1.1);
+  cue(32.55, "keg", 0.76, PALETTE[4], 1.1);
+  fan(34, "palm", 3, PALETTE[3], 0.22, 0.86);
+  for (let time = 37; time < 45; time += 2.8) {
+    fan(time, "peony", 3, null, 0.2, 0.95);
+    cue(time + 0.95, "ring", 0.38 + random() * 0.24, PALETTE[5], 1.1, true);
+  }
+  fan(45, "fountain", 5, PALETTE[0], 0.16, 0.94);
+  fan(48, "keg", 3, PALETTE[0], 0.45, 1.15);
+  fan(50, "keg", 5, PALETTE[5], 0.27, 1.26);
+  fan(51.5, "keg", 5, PALETTE[0], 0.13, 1.38);
+  fan(52.35, "willow", 5, PALETTE[0], 0.24, 1.14);
+  cue(53.9, "willow", 0.5, PALETTE[5], 1.4, true);
+
+  events.sort((a, b) => a.time - b.time);
+  sounds.sort((a, b) => a.at - b.at);
+
+  return { events, sounds, stars, skyline, atmosphere, random };
+}
+return {buildSchedule, DURATION, FINALE_AT, FINALE_MESSAGE, TAU};
+})();
+
+var SCENERY = (function () {
+// The static night: layered sky, moon, star field, two depths of skyline with lit
+// windows, atmospheric haze, vignette and film grain. Painted once per resize.
+
+function hash(a, b) {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x165667b1, 0xc2b2ae35);
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x2545f491);
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+
+function paintScenery(width, height, ratio, { stars, skyline }) {
+  const surface = document.createElement("canvas");
+  surface.width = Math.max(1, Math.round(width * ratio));
+  surface.height = Math.max(1, Math.round(height * ratio));
+  const bg = surface.getContext("2d");
+  bg.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  const horizon = height * 0.802;
+
+  // 1 — sky
+  const sky = bg.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, "#010207");
+  sky.addColorStop(0.34, "#050a18");
+  sky.addColorStop(0.64, "#0c1730");
+  sky.addColorStop(0.74, "#16203a");
+  sky.addColorStop(0.796, "#2c3149");
+  sky.addColorStop(0.84, "#151d30");
+  sky.addColorStop(0.92, "#080d19");
+  sky.addColorStop(1, "#02040a");
+  bg.fillStyle = sky;
+  bg.fillRect(0, 0, width, height);
+
+  // 2 — faint galactic band
+  bg.save();
+  bg.translate(width * 0.52, height * 0.3);
+  bg.rotate(-0.42);
+  const band = bg.createLinearGradient(0, -height * 0.17, 0, height * 0.17);
+  band.addColorStop(0, "rgba(120,150,220,0)");
+  band.addColorStop(0.5, "rgba(158,180,240,0.055)");
+  band.addColorStop(1, "rgba(120,150,220,0)");
+  bg.fillStyle = band;
+  bg.fillRect(-width, -height * 0.17, width * 2, height * 0.34);
+  bg.restore();
+
+  // 3 — light pollution from the city
+  const glow = bg.createLinearGradient(0, horizon - height * 0.3, 0, horizon);
+  glow.addColorStop(0, "rgba(255,170,90,0)");
+  glow.addColorStop(0.7, "rgba(255,150,80,0.05)");
+  glow.addColorStop(1, "rgba(255,190,120,0.18)");
+  bg.fillStyle = glow;
+  bg.fillRect(0, horizon - height * 0.3, width, height * 0.3);
+
+  // 4 — stars
+  const star = (x, y, light) => {
+    const r = 0.4 + light * 1.5;
+    bg.globalAlpha = 0.1 + light * 0.75;
+    bg.fillStyle = light > 0.85 ? "#fff8e2" : "#dbe6ff";
+    bg.fillRect(x - r / 2, y - r / 2, r, r);
+    if (light > 0.9) {
+      const halo = bg.createRadialGradient(x, y, 0, x, y, 10);
+      halo.addColorStop(0, "rgba(226,238,255,0.5)");
+      halo.addColorStop(1, "rgba(226,238,255,0)");
+      bg.globalAlpha = 0.5;
+      bg.fillStyle = halo;
+      bg.fillRect(x - 10, y - 10, 20, 20);
+    }
+  };
+  for (const [x, y, light] of stars) star(x * width, y * height, light);
+  for (let i = 0; i < 260; i++) {
+    star(hash(i, 7) * width, hash(i, 23) * height * 0.74, hash(i, 41) * 0.45);
+  }
+  bg.globalAlpha = 1;
+
+  // 5 — moon
+  const moonX = width * 0.28;
+  const moonY = height * 0.18;
+  const moonR = Math.min(width, height) * 0.03;
+  const halo = bg.createRadialGradient(moonX, moonY, moonR * 0.6, moonX, moonY, moonR * 7);
+  halo.addColorStop(0, "rgba(226,232,255,0.18)");
+  halo.addColorStop(0.26, "rgba(198,214,255,0.07)");
+  halo.addColorStop(1, "rgba(160,190,255,0)");
+  bg.fillStyle = halo;
+  bg.beginPath();
+  bg.arc(moonX, moonY, moonR * 7, 0, Math.PI * 2);
+  bg.fill();
+
+  const shade = bg.createRadialGradient(
+    moonX - moonR * 0.35,
+    moonY - moonR * 0.4,
+    moonR * 0.05,
+    moonX,
+    moonY,
+    moonR * 1.1,
+  );
+  shade.addColorStop(0, "#fffdf4");
+  shade.addColorStop(0.45, "#f0e9d8");
+  shade.addColorStop(1, "#b8b2a3");
+  bg.fillStyle = shade;
+  bg.beginPath();
+  bg.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+  bg.fill();
+
+  bg.fillStyle = "rgba(118,118,112,0.16)";
+  [
+    [-0.32, -0.18, 0.22],
+    [0.24, 0.12, 0.17],
+    [0.04, -0.34, 0.12],
+    [0.34, -0.3, 0.1],
+    [-0.12, 0.34, 0.14],
+  ].forEach(([dx, dy, dr]) => {
+    bg.beginPath();
+    bg.arc(moonX + dx * moonR, moonY + dy * moonR, dr * moonR, 0, Math.PI * 2);
+    bg.fill();
+  });
+
+  // 6 — skyline, drawn in two depths
+  const drawSkyline = ({ scale, alpha, colour, xShift = 0 }) => {
+    bg.save();
+    bg.globalAlpha = alpha;
+    skyline.forEach(([x, h, w], index) => {
+      const px = x * width + xShift;
+      const rawTop = height * (0.805 - h * 0.073);
+      const top = horizon - (horizon - rawTop) * scale;
+      const breadth = width * (0.008 + w * 0.027) * (scale < 1 ? 1.2 : 1);
+      const buildingHeight = horizon - top;
+      if (buildingHeight <= 0) return;
+
+      bg.fillStyle = colour;
+      bg.fillRect(px, top, breadth, buildingHeight);
+      if (h > 0.74) bg.fillRect(px + breadth * 0.5, top - 10, 1, 10);
+
+      const cols = Math.max(1, Math.floor(breadth / 6));
+      const rows = Math.max(1, Math.floor(buildingHeight / 9));
+      const cellW = breadth / cols;
+      const cellH = buildingHeight / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (hash(index * 131 + c, r * 17 + index) < 0.55) continue;
+          const warm = hash(index + c * 3, r * 5);
+          bg.fillStyle =
+            warm > 0.84
+              ? "rgba(190,216,255,0.42)"
+              : warm > 0.45
+                ? "rgba(255,206,146,0.5)"
+                : "rgba(255,168,92,0.36)";
+          bg.fillRect(
+            px + c * cellW + cellW * 0.26,
+            top + r * cellH + cellH * 0.3,
+            Math.max(1, cellW * 0.32),
+            Math.max(1, cellH * 0.34),
+          );
+        }
+      }
+    });
+    bg.restore();
+  };
+
+  drawSkyline({ scale: 0.55, alpha: 0.7, colour: "#0a1120", xShift: -width * 0.02 });
+
+  const haze = bg.createLinearGradient(0, horizon - height * 0.16, 0, horizon);
+  haze.addColorStop(0, "rgba(28,40,64,0)");
+  haze.addColorStop(0.55, "rgba(34,46,72,0.4)");
+  haze.addColorStop(1, "rgba(34,46,72,0.12)");
+  bg.fillStyle = haze;
+  bg.fillRect(0, horizon - height * 0.16, width, height * 0.16);
+
+  drawSkyline({ scale: 1, alpha: 1, colour: "#060a13" });
+
+  // 7 — horizon and dark water
+  const ground = bg.createLinearGradient(0, horizon, 0, height);
+  ground.addColorStop(0, "rgba(40,46,70,1)");
+  ground.addColorStop(0.06, "rgba(12,18,30,1)");
+  ground.addColorStop(0.4, "rgba(4,7,13,1)");
+  ground.addColorStop(1, "rgba(1,2,5,1)");
+  bg.fillStyle = ground;
+  bg.fillRect(0, horizon, width, height - horizon);
+
+  // 8 — vignette and grain
+  const vignette = bg.createRadialGradient(
+    width / 2,
+    height * 0.42,
+    Math.min(width, height) * 0.18,
+    width / 2,
+    height * 0.5,
+    Math.max(width, height) * 0.78,
+  );
+  vignette.addColorStop(0, "rgba(0,0,0,0)");
+  vignette.addColorStop(1, "rgba(0,0,0,0.62)");
+  bg.fillStyle = vignette;
+  bg.fillRect(0, 0, width, height);
+
+  bg.fillStyle = "#ffffff";
+  for (let i = 0; i < 1400; i++) {
+    bg.globalAlpha = 0.012 + hash(i, 5) * 0.028;
+    bg.fillRect(hash(i, 3) * width, hash(i, 91) * height, 1, 1);
+  }
+  bg.globalAlpha = 1;
+
+  return { surface, horizon };
+}
+return {paintScenery};
+})();
+
+var AUDIO = (function () {
+// Synthesised launch whistle, boom and crackle — same cue timings as the original,
+// with a little more body in the low end and a slightly longer room tail.
+
+function createAudioEngine(random) {
+  let audio = null;
+  let mix = null;
+  let noise = null;
+  let showBus = null;
+  let cursor = 0;
+
+  function ensure() {
+    if (audio) return true;
+    const Ctor =
+      typeof window !== "undefined"
+        ? window.AudioContext || window.webkitAudioContext
+        : null;
+    if (!Ctor) return false;
+    audio = new Ctor();
+    mix = audio.createGain();
+    mix.gain.value = 0.56;
+    const limiter = audio.createDynamicsCompressor();
+    limiter.threshold.value = -18;
+    limiter.ratio.value = 5;
+    mix.connect(limiter).connect(audio.destination);
+    noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 2.4), audio.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = random() * 2 - 1;
+    return true;
+  }
+
+  function start() {
+    try {
+      if (!ensure()) return;
+    } catch (error) {
+      console.warn("Audio initialisation failed", error);
+      return;
+    }
+    showBus?.disconnect();
+    showBus = audio.createGain();
+    const delay = audio.createDelay(0.5);
+    delay.delayTime.value = 0.18;
+    const echo = audio.createGain();
+    echo.gain.value = 0.15;
+    showBus.connect(mix);
+    showBus.connect(delay);
+    delay.connect(echo);
+    echo.connect(mix);
+    audio.resume().catch(() => {});
+    cursor = 0;
+  }
+
+  function pump(elapsed, sounds) {
+    if (!audio || audio.state !== "running" || !showBus) return;
+    while (cursor < sounds.length && sounds[cursor].at <= elapsed + 0.075) {
+      const cue = sounds[cursor++];
+      if (cue.at >= elapsed - 0.15) {
+        play(cue, audio.currentTime + Math.max(0.005, cue.at - elapsed));
+      }
+    }
+  }
+
+  function play(cue, at) {
+    const { type, force, x, duration } = cue;
+    const pan = audio.createStereoPanner ? audio.createStereoPanner() : audio.createGain();
+    if (pan.pan) pan.pan.value = (x - 0.5) * 1.35;
+    const voices = [];
+    pan.connect(showBus);
+
+    function envelope(source, peak, decay, delay, attack, filter, offset = 0) {
+      const start = at + delay;
+      const gain = audio.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(peak, start + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+      if (filter) source.connect(filter).connect(gain);
+      else source.connect(gain);
+      gain.connect(pan);
+      if (source.buffer) source.start(start, offset);
+      else source.start(start);
+      source.stop(start + decay + 0.015);
+      voices.push({ source, gain, filter });
+    }
+
+    function filtered(band, freq, peak, decay, delay = 0, attack = 0.006) {
+      const source = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      source.buffer = noise;
+      filter.type = band;
+      filter.frequency.value = freq;
+      filter.Q.value = 0.65;
+      envelope(source, peak * force, decay, delay, attack, filter, random() * 0.19);
+    }
+
+    if (type === "boom" || type === "keg" || type === "bang") {
+      const bass = audio.createOscillator();
+      bass.frequency.setValueAtTime(type === "keg" ? 68 : type === "bang" ? 93 : 57, at);
+      bass.frequency.exponentialRampToValueAtTime(24, at + 0.38);
+      envelope(bass, 0.27 * force, 0.85, 0, 0.013);
+
+      const sub = audio.createOscillator();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(46, at);
+      sub.frequency.exponentialRampToValueAtTime(27, at + 0.62);
+      envelope(sub, 0.15 * force, 0.72, 0, 0.02);
+
+      filtered("lowpass", 280, 0.78, 1.36);
+      filtered("highpass", type === "bang" ? 2050 : 1050, type === "bang" ? 0.78 : 0.49, 0.23);
+      filtered("bandpass", 190, 0.23, 1.72, 0.23, 0.045);
+      filtered("lowpass", 340, 0.18, 1.63, 0.46, 0.065);
+    } else if (type === "whistle" || type === "wiz") {
+      const whistle = audio.createOscillator();
+      const vibrato = audio.createOscillator();
+      const amount = audio.createGain();
+      whistle.frequency.setValueAtTime(520, at);
+      whistle.frequency.exponentialRampToValueAtTime(
+        type === "wiz" ? 2850 : 1760,
+        at + duration * 0.83,
+      );
+      vibrato.frequency.value = 31;
+      amount.gain.value = 32;
+      vibrato.connect(amount).connect(whistle.frequency);
+      vibrato.start(at);
+      vibrato.stop(at + duration);
+      envelope(whistle, (type === "wiz" ? 0.088 : 0.04) * force, duration, 0, 0.14);
+      filtered("bandpass", 1230, 0.14, duration, 0, 0.075);
+    } else if (type === "fizz") {
+      for (let i = 0; i < 3; i++) {
+        filtered(
+          "bandpass",
+          1700 + i * 190,
+          0.24,
+          Math.min(2.12, duration - i * 1.45),
+          i * 1.45,
+          0.19,
+        );
+      }
+    } else {
+      filtered("highpass", 1950 + random() * 2200, 0.38, 0.043 + random() * 0.095, 0, 0.002);
+      filtered("highpass", 2600 + random() * 2400, 0.16, 0.05 + random() * 0.07, 0.02, 0.002);
+      if (force > 0.66) filtered("bandpass", 620, 0.16, 0.16, 0.008, 0.005);
+    }
+
+    let remaining = voices.length;
+    for (const voice of voices) {
+      voice.source.onended = () => {
+        voice.source.disconnect();
+        voice.filter?.disconnect();
+        voice.gain.disconnect();
+        if (--remaining === 0) pan.disconnect();
+      };
+    }
+  }
+
+  return { start, pump };
+}
+return {createAudioEngine};
+})();
+
+var ENGINE = (function () {
+var buildSchedule = SCHEDULE.buildSchedule, DURATION = SCHEDULE.DURATION, FINALE_AT = SCHEDULE.FINALE_AT, FINALE_MESSAGE = SCHEDULE.FINALE_MESSAGE, TAU = SCHEDULE.TAU;
+var paintScenery = SCENERY.paintScenery;
+var createAudioEngine = AUDIO.createAudioEngine;
+
+const SERIF = '"Lucida Handwriting", "Segoe Script", cursive';
+
+function hexToRgb(hex) {
+  const raw = hex.replace("#", "");
+  const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+  const num = parseInt(full, 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function createShow(canvas, { onFinish } = {}) {
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const schedule = buildSchedule();
+  const { events, sounds, atmosphere, random } = schedule;
+  const audio = createAudioEngine(random);
+  const reducedMotion =
+    typeof window !== "undefined" && window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+
+  const sprites = new Map();
+  let width = 0;
+  let height = 0;
+  let unit = 0;
+  let ratio = 1;
+  let horizon = 0;
+  let background = null;
+  let running = false;
+  let played = false;
+  let elapsed = 0;
+  let anchor = 0;
+  let previousTime = 0;
+  let raf = 0;
+  let embers = [];
+  let smoke = [];
+  let crackles = [];
+
+  // ---------------------------------------------------------------- sprites
+  function softSprite(colour, centreAlpha) {
+    const key = `${colour}|${centreAlpha}`;
+    const cached = sprites.get(key);
+    if (cached) return cached;
+    const size = 128;
+    const surface = document.createElement("canvas");
+    surface.width = size;
+    surface.height = size;
+    const g = surface.getContext("2d");
+    const [r, gr, b] = hexToRgb(colour);
+    const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, `rgba(${r},${gr},${b},${centreAlpha})`);
+    grad.addColorStop(0.38, `rgba(${r},${gr},${b},${centreAlpha * 0.34})`);
+    grad.addColorStop(1, `rgba(${r},${gr},${b},0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    sprites.set(key, surface);
+    return surface;
+  }
+
+  // ---------------------------------------------------------------- geometry
+  function trajectory(event, spark, age) {
+    let angle = spark.angle;
+    let x = event.x * width;
+    let y = event.y * height;
+
+    if (event.kind === "wheel") {
+      const spin = spark.delay * 8.3 + (spark.alternate ? Math.PI : 0);
+      const radius = unit * 0.045;
+      y -= unit * 0.07;
+      x += Math.cos(spin) * radius;
+      y += Math.sin(spin) * radius;
+      angle = spin + Math.PI * 0.63 + (spark.angle / TAU - 0.5) * 0.43;
+    }
+
+    const distance = (1 - Math.exp(-age * 0.88)) * spark.speed * unit * event.scale;
+    const gravity = event.kind === "willow" ? 0.014 : event.kind === "wheel" ? 0.095 : 0.052;
+    const flatten = event.kind === "ring" ? 0.74 : 1;
+    const sway = Math.sin(age * 2.4 + spark.phase) * unit * 0.0032 * age;
+
+    return [
+      x + Math.cos(angle) * distance + sway,
+      y +
+        Math.sin(angle) * distance * flatten +
+        gravity * unit * age * age * (event.kind === "willow" ? 0.42 : 0.5),
+    ];
+  }
+
+  // ---------------------------------------------------------------- particles
+  function spawnSmoke(event) {
+    const cx = event.x * width;
+    const cy = event.y * height;
+    const spread = unit * (event.kind === "willow" ? 0.13 : 0.1) * event.scale;
+    const puffs = event.kind === "ring" ? 10 : 16;
+    for (let i = 0; i < puffs; i++) {
+      const angle = random() * TAU;
+      const distance = random() * spread;
+      const life = 2.4 + random() * 2.6;
+      smoke.push({
+        x: cx + Math.cos(angle) * distance,
+        y: cy + Math.sin(angle) * distance * 0.72,
+        vx: (random() - 0.5) * unit * 0.012,
+        vy: -unit * (0.002 + random() * 0.006),
+        r: unit * (0.012 + random() * 0.03) * event.scale,
+        grow: unit * (0.008 + random() * 0.014),
+        life,
+        maxLife: life,
+        colour: event.colour,
+      });
+    }
+    if (smoke.length > 260) smoke.splice(0, smoke.length - 260);
+  }
+
+  function spawnCrackles(event) {
+    if (!["peony", "willow", "keg", "ring", "palm"].includes(event.kind)) return;
+    const cx = event.x * width;
+    const cy = event.y * height;
+    const total = Math.round(24 * event.scale);
+    for (let i = 0; i < total; i++) {
+      const angle = random() * TAU;
+      const distance = unit * (0.02 + random() * 0.11) * event.scale;
+      const life = 0.3 + random() * 0.5;
+      crackles.push({
+        x: cx + Math.cos(angle) * distance,
+        y: cy + Math.sin(angle) * distance * 0.9,
+        vx: Math.cos(angle) * unit * 0.022,
+        vy: Math.sin(angle) * unit * 0.022,
+        life,
+        maxLife: life,
+        phase: random() * TAU,
+      });
+    }
+  }
+
+  function updateSmoke(dt) {
+    for (let i = smoke.length - 1; i >= 0; i--) {
+      const p = smoke[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        smoke.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx += (random() - 0.5) * unit * 0.014 * dt;
+      p.r += p.grow * dt;
+    }
+  }
+
+  function drawSmoke(tinted) {
+    ctx.globalCompositeOperation = tinted ? "screen" : "source-over";
+    for (const p of smoke) {
+      const fade = Math.sin(Math.PI * Math.min(1, Math.max(0, p.life / p.maxLife)));
+      if (fade <= 0) continue;
+      const img = softSprite(tinted ? p.colour : "#0a0d16", tinted ? 0.5 : 0.34);
+      ctx.globalAlpha = tinted ? fade * 0.19 : fade * 0.11;
+      ctx.drawImage(img, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawEmbers(dt) {
+    const steps = Math.min(3, Math.max(0, dt * 60));
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = embers.length - 1; i >= 0; i--) {
+      const e = embers[i];
+      e.x += e.vx * steps;
+      e.y += e.vy * steps;
+      e.vx *= Math.pow(0.995, steps);
+      e.vy += 0.01 * steps;
+      e.life -= 0.01 * steps;
+      if (e.life <= 0 || e.y > horizon) {
+        embers.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = e.life * 0.8;
+      ctx.fillStyle = e.life > 0.5 ? "#ffd27a" : "#ff9d3a";
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.size, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawCrackles(dt) {
+    if (!crackles.length) return;
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = crackles.length - 1; i >= 0; i--) {
+      const c = crackles[i];
+      c.life -= dt;
+      if (c.life <= 0) {
+        crackles.splice(i, 1);
+        continue;
+      }
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.vy += unit * 0.05 * dt;
+      const flick = Math.abs(Math.sin(c.life * 46 + c.phase));
+      ctx.globalAlpha = Math.min(1, c.life / c.maxLife) * flick;
+      ctx.fillStyle = "#fff8e6";
+      ctx.fillRect(c.x - 1, c.y - 1, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  // ---------------------------------------------------------------- drawing
+  function drawAtmosphere(time) {
+    ctx.globalCompositeOperation = "lighter";
+    for (const mote of atmosphere) {
+      const x = ((mote.x + mote.drift * time * 60 + 1) % 1) * width;
+      const y = mote.y * height;
+      const alpha = 0.15 + 0.85 * Math.abs(Math.sin(time * 0.4 + mote.twinkle));
+      const r = mote.size * 4.4;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, mote.size > 0.7 ? "#fff7c0" : "#ffffff");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.globalAlpha = alpha * 0.42;
+      ctx.fillStyle = grad;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function drawRocket(event, elapsedTime) {
+    const launch = (t) => {
+      const fraction = Math.max(0, t / event.climb);
+      return [
+        (event.origin + (event.x - event.origin) * fraction) * width,
+        (0.79 - (0.79 - event.y) * (1 - Math.pow(1 - fraction, 1.5))) * height,
+      ];
+    };
+    const [x, y] = launch(elapsedTime);
+
+    for (let j = 46; j >= 1; j--) {
+      const lag = j * 0.015;
+      if (lag > elapsedTime) continue;
+      const [tx, ty] = launch(elapsedTime - lag);
+      const [px, py] = launch(Math.max(0, elapsedTime - lag - 0.022));
+      const fade = Math.pow(1 - j / 48, 1.45);
+      const spread = unit * (0.002 + lag * 0.048);
+      for (let branch = -2; branch <= 2; branch++) {
+        const drift = branch * spread * 0.53 + Math.sin(j * 1.77 + branch * 14) * spread * 0.43;
+        const fall = lag * lag * unit * (0.035 + 0.024 * Math.abs(branch));
+        ctx.strokeStyle = branch === 0 ? "#fff2b4" : branch % 2 === 0 ? event.colour : "#ff9c37";
+        ctx.globalAlpha = fade * (branch === 0 ? 0.88 : 0.62);
+        ctx.lineWidth = branch === 0 ? 2.65 : 1.35;
+        ctx.beginPath();
+        ctx.moveTo(tx + drift, ty + fall);
+        ctx.lineTo(px + drift * 1.08, py + fall + 1.2);
+        ctx.stroke();
+        if ((j + branch * 3) % 4 === 0) {
+          ctx.globalAlpha = fade * 0.67;
+          ctx.fillStyle = "#fff5cb";
+          ctx.fillRect(tx + drift * 1.8, ty + fall * 1.4, 1.7, 1.7);
+        }
+      }
+    }
+
+    const radius = unit * 0.032;
+    const halo = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    halo.addColorStop(0, "#fffbe6");
+    halo.addColorStop(0.22, "#ffb45a");
+    halo.addColorStop(1, "rgba(255,140,60,0)");
+    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = halo;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#fffdf2";
+    ctx.fillRect(x - 2, y - 2, 4, 4);
+  }
+
+  function drawRocketRain(event, age) {
+    if (age < 0.19 || age > 4.45) return;
+    const originX = event.x * width;
+    const originY = event.y * height;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, horizon);
+    ctx.clip();
+    for (let i = 0; i < 74; i++) {
+      const spread = Math.sin(i * 2.39996);
+      const scatter = ((i * 37) % 73) / 73;
+      const shimmer = ((i * 53) % 79) / 79;
+      const delay = 0.19 + scatter * 0.74;
+      const t = age - delay;
+      const lifetime = 2.15 + shimmer * 1.42;
+      if (t <= 0 || t >= lifetime) continue;
+      const scale = unit * event.scale;
+      const heightOffset = (scatter - 0.35) * scale * 0.09;
+      const fall = (v) => scale * (v * (0.035 + scatter * 0.031) + v * v * 0.041);
+      const drift = (v) =>
+        scale *
+        (spread * (0.026 + 0.125 * (1 - Math.exp(-v * 1.8))) + Math.sin(v * 2.1 + i) * 0.004 * v);
+      const x = originX + drift(t);
+      const y = originY + heightOffset + fall(t);
+      const prev = Math.max(0, t - (0.12 + shimmer * 0.17));
+      if (originY + heightOffset + fall(prev) > horizon) continue;
+      const flicker = 0.56 + 0.44 * Math.sin(t * (19 + shimmer * 16) + i);
+      const fade = Math.min(1, t * 4) * Math.pow(1 - t / lifetime, 1.22);
+      const trace = ctx.createLinearGradient(
+        originX + drift(prev),
+        originY + heightOffset + fall(prev),
+        x,
+        y,
+      );
+      trace.addColorStop(0, "rgba(0,0,0,0)");
+      trace.addColorStop(0.62, i % 4 === 0 ? event.colour : "#e99445");
+      trace.addColorStop(1, "#fff0b0");
+      ctx.strokeStyle = trace;
+      ctx.lineWidth = 1.05 + shimmer * 0.9;
+      ctx.globalAlpha = fade * (0.45 + flicker * 0.55);
+      ctx.beginPath();
+      ctx.moveTo(originX + drift(prev), originY + heightOffset + fall(prev));
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      if (flicker > 0.87 && y < horizon) {
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = "#fff6d2";
+        ctx.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawWheel(event, age) {
+    const active = event.life - 1.25;
+    const x = event.x * width;
+    const y = 0.79 * height - unit * 0.07;
+    const r = unit * 0.045;
+    const spin = Math.min(age, active) * 8.3;
+    const bounds = horizon;
+
+    const point = (lag, arm, layer) => {
+      const phase = (age - lag) * 8.3 + (arm * TAU) / 3;
+      const spread = layer * 0.065;
+      const reach = unit * (0.19 + layer * 0.027) * event.scale * (1 - Math.exp(-lag * 2.2));
+      return [
+        x + Math.cos(phase) * r + Math.cos(phase + 1.12 + spread) * reach,
+        y + Math.sin(phase) * r + Math.sin(phase + 1.12 + spread) * reach + unit * 0.055 * lag * lag,
+      ];
+    };
+
+    for (let arm = 0; arm < 3; arm++) {
+      for (let layer = -1; layer <= 1; layer++) {
+        for (let j = 1; j <= 41; j++) {
+          const lag = j * 0.028;
+          if (lag > age || age - lag > active) continue;
+          const [ax, ay] = point(lag, arm, layer);
+          const [bx, by] = point(Math.max(0, lag - 0.031), arm, layer);
+          if (ay > bounds || by > bounds) continue;
+          const fade = Math.pow(1 - j / 42, 1.2);
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.strokeStyle = layer === 0 ? "#ffd478" : layer === 1 ? event.colour : "#ff7d37";
+          ctx.globalAlpha = fade * (layer === 0 ? 0.84 : 0.48);
+          ctx.lineWidth = (layer === 0 ? 3.2 : 1.75) * event.scale;
+          ctx.stroke();
+          ctx.globalAlpha = fade * 0.22;
+          ctx.lineWidth *= 3;
+          ctx.stroke();
+          if (layer === 0 && j % 3 === 0) {
+            ctx.fillStyle = "#fff4c1";
+            ctx.globalAlpha = fade * 0.88;
+            ctx.fillRect(ax + Math.sin(j * 3.1 + arm) * j * 0.23, ay + Math.cos(j * 4.2) * j * 0.2, 1.8, 1.8);
+          }
+        }
+      }
+      if (age < active) {
+        ctx.strokeStyle = "#fff0a7";
+        ctx.lineWidth = 3.8;
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath();
+        ctx.arc(x, y, r, spin + (arm * TAU) / 3 - 0.49, spin + (arm * TAU) / 3 + 0.13);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawSparks(event, age) {
+    const willow = event.kind === "willow";
+    const fountain = event.kind === "fountain";
+    const trail = willow ? 0.3 : fountain ? 0.11 : 0.085;
+    const baseWidth = Math.max(0.7, unit * 0.0017) * event.scale;
+
+    for (const spark of event.sparks) {
+      const a = age - spark.delay;
+      if (a < 0 || a > spark.sparkLife) continue;
+      const [x, y] = trajectory(event, spark, a);
+      if (y > horizon + 4) continue;
+      const [px, py] = trajectory(event, spark, Math.max(0, a - trail));
+      const remain = 1 - a / spark.sparkLife;
+      const fade = Math.pow(remain, willow ? 1.25 : 1.05);
+      const flicker = 0.72 + 0.28 * Math.sin(a * (willow ? 24 : 36) + spark.phase);
+      const hot = spark.alternate;
+      const tail = Math.min(horizon, py);
+
+      ctx.strokeStyle = event.colour;
+      ctx.globalAlpha = fade * 0.2;
+      ctx.lineWidth = baseWidth * 5;
+      ctx.beginPath();
+      ctx.moveTo(px, tail);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+
+      ctx.strokeStyle = hot ? "#fff6d8" : event.colour;
+      ctx.globalAlpha = Math.min(1, fade * flicker * 1.05);
+      ctx.lineWidth = baseWidth;
+      ctx.beginPath();
+      ctx.moveTo(px, tail);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+
+      if (flicker > 0.84 || a < 0.09) {
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = "#fff8e4";
+        const s = hot ? 2 : 1.4;
+        ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+
+      if (hot && remain < 0.3 && random() > 0.986) {
+        embers.push({
+          x,
+          y,
+          vx: (random() - 0.5) * 0.5,
+          vy: 0.15 + random() * 0.5,
+          life: 1,
+          size: 0.8 + random() * 1.4,
+        });
+      }
+    }
+  }
+
+  function drawGroundFlash(event, age, time) {
+    const light = Math.max(0, 0.27 * (1 - age / event.life));
+    if (light <= 0) return;
+    const cx = event.x * width;
+
+    ctx.globalAlpha = light * 0.08;
+    ctx.fillStyle = event.colour;
+    ctx.fillRect(0, 0, width, height);
+
+    const poolR = unit * 0.62;
+    const pool = ctx.createRadialGradient(cx, horizon, 0, cx, horizon, poolR);
+    pool.addColorStop(0, event.colour);
+    pool.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.globalAlpha = light * 0.62;
+    ctx.fillStyle = pool;
+    ctx.fillRect(cx - poolR, horizon - poolR * 0.45, poolR * 2, poolR * 0.9);
+
+    ctx.globalAlpha = light * 0.95;
+    ctx.fillStyle = event.colour;
+    for (let i = 0; i < 9; i++) {
+      const ripple = 0.5 + 0.5 * Math.sin(i * 2.3 + time * 3.4 + event.x * 10);
+      const span = width * (0.012 + ripple * 0.038) * (1 + i * 0.07);
+      ctx.fillRect(
+        cx - span * 0.5 + Math.sin(i * 3.2 + time * 3) * 9,
+        height * (0.812 + i * 0.013),
+        span,
+        Math.max(1, unit * 0.0018),
+      );
+    }
+  }
+
+  function drawEvent(event, time, spawn = true) {
+    const elapsedTime = time - event.time;
+    const age = elapsedTime - event.climb;
+
+    if (age < 0) {
+      drawRocket(event, elapsedTime);
+      return;
+    }
+    if (event.climb) drawRocketRain(event, age);
+
+    if (spawn && !event.spawned) {
+      event.spawned = true;
+      spawnSmoke(event);
+    }
+    if (spawn && !event.crackled && age >= event.life * 0.58) {
+      event.crackled = true;
+      spawnCrackles(event);
+    }
+
+    if (age < 0.72 && event.kind !== "wheel" && event.kind !== "fountain") {
+      const radius = unit * (0.012 + 0.098 * age) * event.scale;
+      const x = event.x * width;
+      const y = event.y * height;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      glow.addColorStop(0, "#fff6dd");
+      glow.addColorStop(0.2, event.colour);
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.globalAlpha = Math.exp(-age * 8) * 0.9;
+      ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+
+    if (age < 0.55 && event.kind !== "wheel" && event.kind !== "fountain") {
+      const cx = event.x * width;
+      const cy = event.y * height;
+      const ringR = unit * (0.02 + age * 0.5) * event.scale;
+      const ring = ctx.createRadialGradient(cx, cy, ringR * 0.7, cx, cy, ringR);
+      ring.addColorStop(0, "rgba(0,0,0,0)");
+      ring.addColorStop(0.7, event.colour);
+      ring.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = Math.pow(1 - age / 0.55, 2) * 0.38;
+      ctx.fillStyle = ring;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    if (event.kind === "wheel") drawWheel(event, age);
+    drawSparks(event, age);
+    drawGroundFlash(event, age, time);
+  }
+
+  function drawFinale(time) {
+    const lines = FINALE_MESSAGE.split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (!lines.length) return;
+
+    const maxWidth = Math.min(width * 0.88, height * 1.25);
+    const centreY = height * 0.435;
+    const reveal = Math.min(1, (time - FINALE_AT) / 0.95);
+
+    const washR = Math.min(width, height) * 0.66;
+    const wash = ctx.createRadialGradient(width / 2, centreY, 0, width / 2, centreY, washR);
+    wash.addColorStop(0, `rgba(2,4,8,${0.66 * reveal})`);
+    wash.addColorStop(0.62, `rgba(2,4,8,${0.34 * reveal})`);
+    wash.addColorStop(1, "rgba(2,4,8,0)");
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, width, height);
+
+    let size = Math.min(width * 0.078, height * 0.1);
+    const font = (value) => `300 ${value}px ${SERIF}`;
+    ctx.font = font(size);
+    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    if (widest > maxWidth) size *= maxWidth / widest;
+    ctx.font = font(size);
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(197,160,89,0.85)";
+    ctx.shadowBlur = size * 0.32;
+
+    for (let index = 0; index < lines.length; index++) {
+      const y = centreY + (index - (lines.length - 1) / 2) * size * 1.35;
+      const gold = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2);
+      gold.addColorStop(0, "#fffdf6");
+      gold.addColorStop(0.55, "#f3dcab");
+      gold.addColorStop(1, "#c5a059");
+      ctx.fillStyle = gold;
+      ctx.globalAlpha = reveal * (0.86 + 0.14 * (1 + Math.sin(time * 2.2)));
+      ctx.fillText(lines[index], width / 2, y);
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------------------------------------------------------------- frame
+  function draw(time) {
+    const dt = previousTime ? Math.min(0.05, Math.max(0, time - previousTime)) : 0;
+    previousTime = time;
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(background, 0, 0, width, height);
+
+    drawAtmosphere(time);
+    updateSmoke(dt);
+    drawSmoke(false);
+    drawSmoke(true);
+    drawEmbers(dt);
+    drawCrackles(dt);
+
+    ctx.globalCompositeOperation = "lighter";
+    for (const event of events) {
+      if (event.time > time) break;
+      const age = time - event.time - event.climb;
+      const lifespan = event.climb ? Math.max(event.life, 4.45) : event.life;
+      if (age >= lifespan) continue;
+      if (!reducedMotion?.matches && event.scale > 1.2 && age >= 0 && age < 0.15) {
+        const strength = 2.5 * event.scale * (1 - age / 0.15);
+        ctx.save();
+        ctx.translate(Math.sin(age * 130) * strength, Math.sin(age * 160) * strength);
+        drawEvent(event, time);
+        ctx.restore();
+      } else {
+        drawEvent(event, time);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    if (time >= FINALE_AT) drawFinale(time);
+  }
+
+  function drawPreview() {
+    previousTime = 0;
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(background, 0, 0, width, height);
+    drawAtmosphere(0);
+    ctx.globalCompositeOperation = "lighter";
+    drawEvent(events[0], events[0].time + events[0].climb + 1.1, false);
+    const ring = events.find((event) => event.kind === "ring");
+    drawEvent(ring, ring.time + ring.climb + 0.82, false);
+    const wheel = events.find((event) => event.kind === "wheel");
+    drawEvent(wheel, wheel.time + 2.2, false);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(now) {
+    if (!running) return;
+    elapsed = Math.min(DURATION, Math.max(0, (now - anchor) / 1000));
+    audio.pump(elapsed, sounds);
+    draw(elapsed);
+    if (elapsed >= DURATION) {
+      running = false;
+      onFinish?.();
+      return;
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    if (typeof window === "undefined") return;
+    ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = canvas.clientWidth || window.innerWidth;
+    height = canvas.clientHeight || window.innerHeight;
+    unit = Math.min(width, height * 1.25);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const scenery = paintScenery(width, height, ratio, schedule);
+    background = scenery.surface;
+    horizon = scenery.horizon;
+    if (!running) {
+      if (played) draw(elapsed);
+      else drawPreview();
+    }
+  }
+
+  function begin() {
+    if (running) return;
+    if (!background) resize();
+    audio.start();
+    running = true;
+    played = true;
+    embers = [];
+    smoke = [];
+    crackles = [];
+    for (const event of events) {
+      event.spawned = false;
+      event.crackled = false;
+    }
+    previousTime = 0;
+    elapsed = 0;
+    anchor = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+
+  return { begin, resize };
+}
+return {createShow};
+})();
+
+var canvas = document.getElementById("sky");
+var intro = document.getElementById("intro");
+var replay = document.getElementById("replay");
+var show = ENGINE.createShow(canvas, {
+  onFinish: function () {
+    replay.hidden = false;
+  },
+});
+show.resize();
+window.addEventListener("resize", function () {
+  show.resize();
+});
+function start() {
+  intro.hidden = true;
+  replay.hidden = true;
+  show.begin();
+}
+document.getElementById("start").addEventListener("click", start);
+replay.addEventListener("click", start);
+</script>
+</body>
+</html>
